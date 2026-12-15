@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scrobble Race</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#141017; --panel:#1b1622; --panel-2:#221c2b;
+    --ink:#f2ede6; --muted:#8b8394; --faint:#585167;
+    --amber:#ffb340; --track:rgba(255,255,255,0.055); --line:rgba(255,255,255,0.08);
+    --rowH:54px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(255,179,64,0.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(120,110,220,0.10), transparent 55%),
+      var(--bg);
+    color:var(--ink); font-family:"Inter",system-ui,sans-serif; min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:28px 22px 60px}
+
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .eyebrow{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber)}
+  .title{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:30px;letter-spacing:-.01em;line-height:1;margin:6px 0 0}
+  .sub{font-family:"Space Mono",monospace;font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+
+  .readout{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:6px 0 16px}
+  .date{font-family:"Space Mono",monospace;font-weight:700;line-height:.9}
+  .date .mo{font-size:44px;letter-spacing:.04em}
+  .date .yr{font-size:44px;color:var(--amber)}
+  .totals{text-align:right;font-family:"Space Mono",monospace}
+  .totals .n{font-size:22px;font-weight:700}
+  .totals .l{font-size:11px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;display:block;margin-top:2px}
+
+  .chart{position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
+  .rows{position:relative;height:calc(var(--rowH) * 8)}
+  .row{
+    position:absolute;left:0;right:0;height:var(--rowH);
+    display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:12px;
+    transition:transform .55s cubic-bezier(.4,.9,.3,1), opacity .35s ease;will-change:transform;
+  }
+  .rank{font-family:"Space Mono",monospace;font-size:14px;color:var(--faint);text-align:center;font-weight:700}
+  .track{position:relative;height:34px;background:var(--track);border-radius:8px;overflow:hidden}
+  .fill{position:absolute;left:0;top:0;bottom:0;border-radius:8px;min-width:3px;transition:background .3s}
+  .name{position:absolute;left:12px;top:0;bottom:0;display:flex;align-items:center;font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:15px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.55);z-index:2;color:#fff}
+  .count{font-family:"Space Mono",monospace;font-size:14px;font-weight:700;min-width:64px;text-align:right;color:var(--ink)}
+  .row.leader .track{box-shadow:0 0 0 1.5px rgba(255,179,64,.55), 0 0 22px rgba(255,179,64,.28)}
+
+  .transport{display:flex;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+  .play{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font-size:16px;cursor:pointer;display:grid;place-items:center;transition:transform .12s, background .2s}
+  .play:hover{background:#2a2334}
+  .play:active{transform:scale(.94)}
+  .scrub{flex:1 1 240px;display:flex;align-items:center;padding:8px 0}
+  input[type=range]{width:100%;accent-color:var(--amber);cursor:pointer;height:22px}
+  #scrub{height:30px}
+  #scrub::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--amber);border:3px solid #2a2131;box-shadow:0 0 10px rgba(255,179,64,.5);cursor:grab;margin-top:-8px}
+  #scrub::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--amber);border:3px solid #2a2131;box-shadow:0 0 10px rgba(255,179,64,.5);cursor:grab}
+  #scrub::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:linear-gradient(90deg,var(--amber),rgba(255,179,64,.25))}
+  #scrub::-moz-range-track{height:5px;border-radius:99px;background:rgba(255,255,255,0.12)}
+  .ctl{display:flex;align-items:center;gap:8px;font-family:"Space Mono",monospace;font-size:12px;color:var(--muted)}
+  select,.spd{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-family:"Space Mono",monospace;font-size:12px}
+  select:focus,input:focus-visible,.play:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .spdwrap{display:flex;align-items:center;gap:8px}
+  .spd{width:120px;padding:0}
+  .modewrap{display:flex;align-items:center;gap:8px}
+  .hint{font-family:"Space Mono",monospace;font-size:11.5px;color:var(--faint);margin-top:14px;letter-spacing:.02em}
+  .meta{font-family:"Space Mono",monospace;font-size:11.5px;color:var(--faint);margin-top:9px;letter-spacing:.02em}
+  .link{background:none;border:0;color:var(--amber);cursor:pointer;font-family:"Space Mono",monospace;font-size:11.5px;padding:0}
+  .link:hover{text-decoration:underline}
+  .warn{color:#ffb020}
+
+  /* stages: loading / setup / error */
+  .stage{min-height:360px;display:grid;place-items:center;text-align:center}
+  .load{width:100%;max-width:420px}
+  .load .lbl{font-family:"Space Mono",monospace;font-size:13px;color:var(--muted);letter-spacing:.06em;margin-bottom:14px}
+  .bar{height:6px;background:var(--track);border-radius:99px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),#ff8a3d);border-radius:99px;transition:width .25s}
+  .pct{font-family:"Space Mono",monospace;font-size:12px;color:var(--faint);margin-top:10px;min-height:1em}
+  .spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--amber);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 18px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .setup{width:100%;max-width:380px;text-align:left}
+  .setup h3{font-family:"Space Grotesk",sans-serif;color:var(--amber);margin:0 0 8px;font-size:20px}
+  .setup-p,.setup-link{font-size:12.5px;color:var(--muted);line-height:1.55;margin:0 0 12px}
+  .setup label{display:block;font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:12px 0 5px}
+  .setup input{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:11px 12px;font-family:"Space Mono",monospace;font-size:13px}
+  .setup button{margin-top:18px;width:100%;background:var(--amber);color:#231604;border:0;border-radius:8px;padding:12px;font-weight:600;font-family:"Inter",sans-serif;cursor:pointer;font-size:14px}
+  .setup-err{color:#ff8a8a;font-size:12.5px;margin-top:10px;min-height:1em}
+  .mono{font-family:"Space Mono",monospace;color:var(--ink)}
+
+  .err{max-width:460px;font-size:14px;line-height:1.55;color:var(--ink)}
+  .err h3{font-family:"Space Grotesk",sans-serif;margin:0 0 8px;color:var(--amber)}
+  .err button{margin-top:16px;background:var(--amber);color:#231604;border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;font-family:"Inter",sans-serif}
+
+  @media (max-width:560px){
+    :root{--rowH:46px}
+    .title{font-size:24px}
+    .date .mo,.date .yr{font-size:34px}
+    .name{font-size:13.5px}
+    .count{font-size:12.5px;min-width:54px}
+    .totals .n{font-size:18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .row{transition:transform .001s, opacity .2s}
+    .spin{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Scrobble Race</div>
+      <h1 class="title">A decade of listening</h1>
+    </div>
+    <div class="sub" id="range">Last.fm bar-chart race</div>
+  </header>
+  <div id="app"></div>
+</div>
+
+<script>
+/* ============================================================
+   Scrobble Race — animated top-8 artist bar-chart race.
+   Your Last.fm API key and username are entered once and kept
+   ONLY in this browser's localStorage. They are not written into
+   this file, so the file is safe to share. Fetched play data is
+   also cached locally, so it loads instantly next time.
+   Get a key at last.fm/api/account/create.
+   ============================================================ */
+
+let API_KEY = "", USER = "";
+const START_YEAR = 2011;
+const ENDPOINT = "https://ws.audioscrobbler.com/2.0/";
+const CONCURRENCY = 5;
+
+const PERIODS_PER_YEAR = 48;                               // ~4 samples per month
+const STEP = Math.round(365.25 / PERIODS_PER_YEAR * 86400); // ≈ 7.6 days, in seconds
+const WINDOW = PERIODS_PER_YEAR;                           // 48 periods ≈ rolling 12 months
+const CACHE_V = 3;
+const CAP = 60;                                            // artists stored per period
+
+const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const PALETTE = ["#e8635a","#f2a541","#f6d35b","#9bcf6b","#4fbf9b","#4bb4d8","#6a8bd8","#8f7bd8",
+  "#c179c9","#e57ba8","#d98c5f","#b7c95f","#5fc9a8","#5fa8c9","#7f9cf2","#a97bd8",
+  "#d86fa0","#e0a35f","#cfd45f","#6fd0b0","#6fb8e0","#9a8ce0","#c98cd8","#e08c8c"];
+
+/* ---------- localStorage helpers ---------- */
+const KEY_LS = "scrobbleRace:key", USER_LS = "scrobbleRace:user";
+const dataLS = u => `scrobbleRace:data:${u}:v${CACHE_V}`;
+function lsGet(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
+function lsSet(k,v){ try{localStorage.setItem(k,v);return true;}catch(e){return false;} }
+function lsDel(k){ try{localStorage.removeItem(k);}catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- API ---------- */
+function apiUrl(method, extra){
+  const p = new URLSearchParams({method, user:USER, api_key:API_KEY, format:"json", ...extra});
+  return ENDPOINT + "?" + p.toString();
+}
+async function apiCall(method, extra, tries=3){
+  for(let a=0;a<tries;a++){
+    try{
+      const r = await fetch(apiUrl(method, extra));
+      const j = await r.json();
+      if(j.error) throw new Error("Last.fm: " + j.message + " (code " + j.error + ")");
+      return j;
+    }catch(e){
+      if(a===tries-1) throw e;
+      await new Promise(res=>setTimeout(res, 400*(a+1)));
+    }
+  }
+}
+async function fetchPeriod(from, to){
+  const j = await apiCall("user.getweeklyartistchart", {from:String(from), to:String(to)});
+  let arr = (j.weeklyartistchart && j.weeklyartistchart.artist) || [];
+  if(!Array.isArray(arr)) arr = [arr];
+  const m = new Map();
+  for(const a of arr){
+    const n = a.name; if(!n) continue;
+    m.set(n, (m.get(n)||0) + (parseInt(a.playcount,10)||0));
+  }
+  return m;
+}
+async function getAccount(){
+  const info = await apiCall("user.getinfo", {});
+  const regUnix = parseInt(info.user && info.user.registered && info.user.registered.unixtime, 10) || Date.UTC(START_YEAR,0,1)/1000;
+  const startSec = Math.floor(Math.max(regUnix*1000, Date.UTC(START_YEAR,0,1)) / 1000);
+  return { startSec, playcount: parseInt(info.user.playcount,10)||0 };
+}
+function periodStarts(startSec, nowSec){
+  const a=[]; for(let f=startSec; f<nowSec; f+=STEP) a.push(f); return a;
+}
+async function fetchCounts(starts, onProgress){
+  const counts = new Array(starts.length);
+  let done=0, idx=0;
+  async function worker(){
+    while(true){
+      const i=idx++; if(i>=starts.length) break;
+      counts[i] = await fetchPeriod(starts[i], starts[i]+STEP);
+      done++; onProgress && onProgress(done, starts.length);
+    }
+  }
+  await Promise.all(Array.from({length:CONCURRENCY}, worker));
+  return counts;
+}
+
+/* ---------- cache (de)serialise ---------- */
+function toCache(startSec, playcount, starts, counts){
+  return { v:CACHE_V, user:USER, step:STEP, fetchedAt:Math.floor(Date.now()/1000),
+    startSec, playcount,
+    buckets: starts.map((f,i)=>({f, a:[...counts[i].entries()].sort((x,y)=>y[1]-x[1]).slice(0,CAP)})) };
+}
+function saveCache(obj){
+  const ok = lsSet(dataLS(obj.user), JSON.stringify(obj));
+  cacheMeta = { fetchedAt:obj.fetchedAt, saveFailed:!ok };
+}
+function makeBuckets(starts){
+  return starts.map(f=>{
+    const mid = new Date((f + f+STEP)/2*1000);
+    return {from:f, to:f+STEP, y:mid.getUTCFullYear(), mo:mid.getUTCMonth()};
+  });
+}
+function assemble(obj){
+  return { startSec:obj.startSec, playcount:obj.playcount,
+    buckets:makeBuckets(obj.buckets.map(b=>b.f)),
+    counts:obj.buckets.map(b=>new Map(b.a)) };
+}
+
+/* ---------- frame building ---------- */
+function buildFrames(buckets, counts, mode){
+  let first = 0;
+  while(first<counts.length && counts[first].size===0) first++;
+  const B = buckets.slice(first), D = counts.slice(first), frames = [];
+  if(mode==="cumulative"){
+    const tot = new Map();
+    for(let i=0;i<B.length;i++){ for(const [k,v] of D[i]) tot.set(k,(tot.get(k)||0)+v); frames.push(snapshot(B[i], tot)); }
+  } else if(mode==="period"){
+    for(let i=0;i<B.length;i++) frames.push(snapshot(B[i], D[i]));
+  } else { // rolling12
+    for(let i=0;i<B.length;i++){
+      const win = new Map();
+      for(let j=Math.max(0,i-WINDOW+1);j<=i;j++) for(const [k,v] of D[j]) win.set(k,(win.get(k)||0)+v);
+      frames.push(snapshot(B[i], win));
+    }
+  }
+  return frames;
+}
+function snapshot(b, map){
+  const arr = [...map.entries()].map(([name,value])=>({name,value})).sort((a,b)=>b.value-a.value).slice(0,40);
+  const total = [...map.values()].reduce((a,b)=>a+b,0);
+  return {y:b.y, mo:b.mo, total, entries:arr};
+}
+
+/* ---------- state ---------- */
+const app = document.getElementById("app");
+const colorMap = new Map();
+function colorFor(name){ if(!colorMap.has(name)) colorMap.set(name, PALETTE[colorMap.size % PALETTE.length]); return colorMap.get(name); }
+
+let DATA=null, frames=[], cacheMeta=null, mode="rolling12";
+let playing=true, frameIdx=0, msPerStep=300, lastT=null, rowPool=new Map(), rafId=null;
+
+/* ---------- boot / data flow ---------- */
+function boot(){
+  API_KEY = lsGet(KEY_LS) || "";
+  USER    = lsGet(USER_LS) || "";
+  if(!API_KEY || !USER){ showSetup({user:USER, key:API_KEY}); return; }
+  showLoading();
+  (async ()=>{
+    const raw = lsGet(dataLS(USER));
+    let cache = null;
+    if(raw){ try{ const o=JSON.parse(raw); if(o && o.v===CACHE_V && o.step===STEP && o.buckets && o.buckets.length) cache=o; }catch(e){} }
+    if(cache){
+      DATA = assemble(cache);
+      cacheMeta = { fetchedAt:cache.fetchedAt };
+      renderUI();
+    } else {
+      await fullFetch();
+    }
+  })().catch(showError);
+}
+
+async function fullFetch(){
+  showLoading();
+  setLoad("Checking your account…", 0, 0);
+  const {startSec, playcount} = await getAccount();
+  const nowSec = Math.floor(Date.now()/1000);
+  const starts = periodStarts(startSec, nowSec);
+  setLoad("Fetching your scrobbles, four times a month…", 0, starts.length);
+  const counts = await fetchCounts(starts, (d,t)=>setLoad(null,d,t));
+  const obj = toCache(startSec, playcount, starts, counts);
+  saveCache(obj);
+  DATA = assemble(obj);
+  renderUI();
+}
+
+async function refresh(){
+  if(!DATA){ return boot(); }
+  showLoading();
+  setLoad("Refreshing recent scrobbles…", 0, 0);
+  try{
+    const {startSec, playcount} = await getAccount();
+    if(startSec !== DATA.startSec){ return fullFetch(); }      // account shifted — rebuild fully
+    const nowSec = Math.floor(Date.now()/1000);
+    const starts = periodStarts(startSec, nowSec);
+    const existing = DATA.counts;
+    const keep = Math.max(0, existing.length - 1);              // re-fetch the last (partial) period + any new ones
+    const counts = new Array(starts.length);
+    for(let i=0;i<Math.min(keep, starts.length);i++) counts[i] = existing[i];
+    const todo = []; for(let i=Math.min(keep,starts.length); i<starts.length; i++) todo.push(i);
+    setLoad("Refreshing recent scrobbles…", 0, todo.length);
+    const fetched = await fetchCounts(todo.map(i=>starts[i]), (d,t)=>setLoad(null,d,t));
+    todo.forEach((bi,k)=>counts[bi]=fetched[k]);
+    const obj = toCache(startSec, playcount, starts, counts);
+    saveCache(obj);
+    DATA = assemble(obj);
+    frameIdx = 0;
+    renderUI();
+  }catch(e){ showError(e); }
+}
+
+function changeKey(){ showSetup({user:USER, key:API_KEY}); }
+
+function clearCache(){
+  if(!confirm("Clear the cached scrobble data for " + (USER||"this user") + "? It'll be re-fetched from Last.fm (the full history pull takes a couple of minutes).")) return;
+  lsDel(dataLS(USER));
+  DATA = null; cacheMeta = null; frameIdx = 0;
+  fullFetch().catch(showError);
+}
+
+/* ---------- stages ---------- */
+function showLoading(){
+  app.innerHTML = `<div class="stage"><div class="load">
+    <div class="spin"></div>
+    <div class="lbl" id="loadLbl">Connecting to Last.fm…</div>
+    <div class="bar"><i id="loadBar"></i></div>
+    <div class="pct" id="loadPct"></div>
+  </div></div>`;
+}
+function setLoad(lbl, d, t){
+  const L=document.getElementById("loadLbl"), B=document.getElementById("loadBar"), P=document.getElementById("loadPct");
+  if(lbl && L) L.textContent = lbl;
+  if(B && t) B.style.width = (t?Math.round(d/t*100):0) + "%";
+  if(P) P.textContent = t ? (d + " / " + t + " periods") : "";
+}
+
+function showSetup(pre){
+  pre = pre || {};
+  document.getElementById("range").textContent = "Setup";
+  app.innerHTML = `<div class="stage"><div class="setup">
+    <h3>Connect your Last.fm</h3>
+    <p class="setup-p">Your key and username stay in this browser only (localStorage) — they never get written into the file, so it's safe to share.</p>
+    <label for="suUser">Last.fm username</label>
+    <input id="suUser" type="text" autocomplete="username" spellcheck="false" value="${esc(pre.user||"")}" placeholder="your_username">
+    <label for="suKey">API key</label>
+    <input id="suKey" type="text" autocomplete="off" spellcheck="false" value="${esc(pre.key||"")}" placeholder="32-character key">
+    <p class="setup-link">No key yet? Create one at <span class="mono">last.fm/api/account/create</span> — takes a minute.</p>
+    <button id="suGo">Start the race</button>
+    <p class="setup-err" id="suErr"></p>
+  </div></div>`;
+  const go = ()=>{
+    const u = document.getElementById("suUser").value.trim();
+    const k = document.getElementById("suKey").value.trim();
+    if(!u || !k){ document.getElementById("suErr").textContent = "Enter both a username and an API key."; return; }
+    lsSet(USER_LS, u); lsSet(KEY_LS, k);
+    API_KEY = k; USER = u;
+    boot();
+  };
+  document.getElementById("suGo").onclick = go;
+  document.getElementById("suKey").addEventListener("keydown", e=>{ if(e.key==="Enter") go(); });
+}
+
+function showError(e){
+  const msg = (e && e.message) ? e.message : String(e);
+  document.getElementById("range").textContent = USER ? (USER + " · error") : "error";
+  app.innerHTML = `<div class="stage"><div class="err">
+    <h3>Couldn't load your scrobbles</h3>
+    <p>${esc(msg)}</p>
+    <p style="color:var(--muted)">If it's a wrong key or username, change them below. If it's a network/preview block, open the file in a normal browser tab.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button onclick="boot()">Try again</button>
+      <button onclick="changeKey()" style="background:var(--panel-2);color:var(--ink);border:1px solid var(--line)">Change key</button>
+    </div>
+  </div></div>`;
+}
+function showEmpty(){
+  app.innerHTML = `<div class="stage"><div class="err">
+    <h3>No scrobbles found</h3>
+    <p>Nothing came back for <span class="mono">${esc(USER)}</span>.</p>
+    <button onclick="changeKey()">Change username</button>
+  </div></div>`;
+}
+
+/* ---------- main UI ---------- */
+function renderUI(){
+  frames = buildFrames(DATA.buckets, DATA.counts, mode);
+  if(!frames.length){ showEmpty(); return; }
+  rowPool.clear();
+  frameIdx = Math.min(frameIdx, frames.length-1);
+  const yA = frames[0].y, yB = frames[frames.length-1].y;
+  document.getElementById("range").textContent = `${USER} · ${yA} – ${yB}`;
+  app.innerHTML = `
+    <div class="readout">
+      <div class="date"><span class="mo" id="rMo">JAN</span> <span class="yr" id="rYr">${yA}</span></div>
+      <div class="totals"><span class="n" id="rTot">0</span><span class="l" id="rTotL">plays</span></div>
+    </div>
+    <div class="chart"><div class="rows" id="rows"></div></div>
+    <div class="transport">
+      <button class="play" id="play" aria-label="Pause">❚❚</button>
+      <div class="scrub"><input type="range" id="scrub" min="0" max="${frames.length-1}" step="0.001" value="${frameIdx}" aria-label="Timeline"></div>
+      <div class="modewrap ctl">
+        <select id="mode" aria-label="Chart mode">
+          <option value="rolling12">Rolling 12 months</option>
+          <option value="cumulative">Cumulative</option>
+          <option value="period">Per period</option>
+        </select>
+      </div>
+      <div class="spdwrap ctl">
+        <span>Speed</span>
+        <input class="spd" type="range" id="spd" min="0" max="100" value="${speedToSlider(msPerStep)}" aria-label="Speed">
+      </div>
+    </div>
+    <div class="hint" id="hint"></div>
+    <div class="meta" id="meta"></div>`;
+
+  document.getElementById("mode").value = mode;
+  document.getElementById("play").onclick = togglePlay;
+  document.getElementById("scrub").oninput = e=>{ pause(); frameIdx = parseFloat(e.target.value); draw(); };
+  document.getElementById("spd").oninput  = e=>{ msPerStep = sliderToSpeed(parseFloat(e.target.value)); updateHint(); };
+  document.getElementById("mode").onchange = e=>{
+    mode = e.target.value;
+    frames = buildFrames(DATA.buckets, DATA.counts, mode);
+    frameIdx = Math.min(frameIdx, frames.length-1);
+    document.getElementById("scrub").max = frames.length-1;
+    document.getElementById("rows").innerHTML = ""; rowPool.clear();
+    document.getElementById("rTotL").textContent = totalLabel();
+    updateHint(); draw();
+  };
+
+  updateHint();
+  renderMeta();
+  document.getElementById("rTotL").textContent = totalLabel();
+  draw();
+  playing = true; lastT = null;
+  if(!rafId) rafId = requestAnimationFrame(loop);
+}
+
+function renderMeta(){
+  const m = document.getElementById("meta"); if(!m) return;
+  const when = cacheMeta && cacheMeta.fetchedAt
+    ? new Date(cacheMeta.fetchedAt*1000).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})
+    : "—";
+  m.innerHTML = `Data cached ${when} · <button class="link" id="mRefresh">↻ Refresh</button> · <button class="link" id="mClear">🗑 Clear cache</button> · <button class="link" id="mKey">⚙ Change key</button>`
+    + (cacheMeta && cacheMeta.saveFailed ? ` · <span class="warn">too big to cache — will refetch next time</span>` : "");
+  document.getElementById("mRefresh").onclick = refresh;
+  document.getElementById("mClear").onclick = clearCache;
+  document.getElementById("mKey").onclick = changeKey;
+}
+
+function totalLabel(){
+  return mode==="cumulative" ? "plays so far" : mode==="period" ? "plays this period" : "plays · last 12 mo";
+}
+function updateHint(){
+  const mps = ((1000/msPerStep)/4).toFixed(1);   // 4 steps per month
+  const desc = mode==="cumulative" ? "Running totals since your first scrobble — bars only grow; watch the order fight it out."
+            : mode==="period" ? "Each period on its own — short, spiky bursts of what you were hammering right then."
+            : "A rolling 12-month window, sampled four times a month — your taste as it drifts.";
+  document.getElementById("hint").textContent = `${desc}  ·  ${mps} months/sec`;
+}
+
+/* speed slider maps 0..100 -> 3600ms (very slow) .. 70ms (fast) per step */
+const SPD_SLOW=3600, SPD_FAST=70;
+function sliderToSpeed(v){ return SPD_SLOW - (v/100)*(SPD_SLOW-SPD_FAST); }
+function speedToSlider(ms){ return (SPD_SLOW-ms)/(SPD_SLOW-SPD_FAST)*100; }
+
+/* ---------- playback ---------- */
+function togglePlay(){ playing ? pause() : play(); }
+function play(){
+  if(frameIdx >= frames.length-1) frameIdx = 0;
+  playing=true;
+  const b=document.getElementById("play");
+  if(b){ b.textContent="❚❚"; b.setAttribute("aria-label","Pause"); }
+  lastT=null; if(!rafId) rafId=requestAnimationFrame(loop);
+}
+function pause(){
+  playing=false; const b=document.getElementById("play");
+  if(b){ b.textContent="▶"; b.setAttribute("aria-label","Play"); }
+}
+function loop(t){
+  rafId = requestAnimationFrame(loop);
+  if(lastT === null) lastT = t;
+  let dt = t - lastT; lastT = t;
+  if(!playing) return;
+  if(dt < 0 || dt > 1000) dt = 16;
+  frameIdx += dt / msPerStep;
+  if(frameIdx >= frames.length-1){ frameIdx = frames.length-1; pause(); }
+  const s = document.getElementById("scrub"); if(s) s.value = frameIdx;
+  draw();
+}
+
+/* ---------- render a frame ---------- */
+function draw(){
+  if(!frames.length) return;
+  const i0 = Math.floor(frameIdx), i1 = Math.min(i0+1, frames.length-1);
+  const t = frameIdx - i0;
+  const f0 = frames[i0], f1 = frames[i1];
+
+  const m0 = new Map(f0.entries.map(e=>[e.name,e.value]));
+  const m1 = new Map(f1.entries.map(e=>[e.name,e.value]));
+  const names = new Set([...topN(f0,16), ...topN(f1,16)]);
+  const cur = [];
+  for(const n of names){
+    const v = (m0.get(n)||0)*(1-t) + (m1.get(n)||0)*t;
+    if(v>0.0001) cur.push({name:n, value:v});
+  }
+  cur.sort((a,b)=>b.value-a.value);
+  const show = cur.slice(0,10);
+  const maxV = show.length ? show[0].value : 1;
+
+  const rows = document.getElementById("rows");
+  const rowH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--rowH"));
+  const active = new Set();
+
+  show.forEach((e, rank)=>{
+    active.add(e.name);
+    let el = rowPool.get(e.name);
+    if(!el){
+      el = document.createElement("div");
+      el.className="row";
+      el.innerHTML = `<div class="rank"></div>
+        <div class="track"><div class="fill"></div><div class="name"></div></div>
+        <div class="count"></div>`;
+      rows.appendChild(el);
+      rowPool.set(e.name, el);
+      const c = colorFor(e.name);
+      el.querySelector(".fill").style.background = `linear-gradient(90deg, ${c}, ${shade(c,-14)})`;
+      el.querySelector(".name").textContent = e.name;
+    }
+    el.style.transform = `translateY(${rank*rowH}px)`;
+    el.style.opacity = rank<=7 ? 1 : (rank===8 ? 0.35 : 0);
+    el.classList.toggle("leader", rank===0);
+    el.querySelector(".rank").textContent = rank<8 ? (rank+1) : "";
+    el.querySelector(".fill").style.width = Math.max(2, (e.value/maxV)*100) + "%";
+    el.querySelector(".count").textContent = Math.round(e.value).toLocaleString();
+  });
+  for(const [name,el] of rowPool){
+    if(!active.has(name)){ el.style.opacity=0; el.classList.remove("leader"); }
+  }
+
+  document.getElementById("rMo").textContent = MONTHS[f0.mo];
+  document.getElementById("rYr").textContent = f0.y;
+  const tot = Math.round(f0.total*(1-t) + f1.total*t);
+  document.getElementById("rTot").textContent = tot.toLocaleString();
+}
+function topN(f,n){ return f.entries.slice(0,n).map(e=>e.name); }
+function shade(hex, amt){
+  const c = hex.replace("#","");
+  let r=parseInt(c.substr(0,2),16), g=parseInt(c.substr(2,2),16), b=parseInt(c.substr(4,2),16);
+  r=Math.max(0,Math.min(255,r+amt)); g=Math.max(0,Math.min(255,g+amt)); b=Math.max(0,Math.min(255,b+amt));
+  return "#"+[r,g,b].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+
+boot();
+</script>
+</body>
+</html>

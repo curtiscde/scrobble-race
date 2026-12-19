@@ -18,20 +18,20 @@ V1 moves the Last.fm API key **server-side**, so visitors never see, enter or st
 
 ## Decisions
 
-| # | Decision |
-|---|---|
-| Q1 | **Open API route.** Any username can be used. The setup screen keeps a username field. |
-| Q2 | **`index.html` is deleted** in the React UI PR. It survives in git history. |
-| Q3 | **One PR at a time.** Each PR targets `main`, and the next one opens after the previous one merges. |
-| Q4 | **ESLint + Prettier.** Prettier defaults plus `eslint-config-prettier`. |
-| Q5 | **GitHub Actions CI** runs lint, type check and tests on every PR. |
-| Q6 | **The race animation keeps working directly on the page.** A `requestAnimationFrame` hook updates the bars through refs, and the frame calculation is a tested pure function. |
-| Q7 | **Node 24 LTS**, pinned in `.nvmrc`, `package.json` `engines` and `netlify.toml`. |
-| Q8 | **CDN cache headers on the route.** Finished periods are cached for a year, everything else for 5 minutes. |
-| Q9 | **No rate limiting in V1.** The risk is noted in the README, and rate limiting is the first follow-up if Last.fm throttles the key. |
-| Q10 | **PR 0 is this spec plus `tasks/`**, on branch `store-lastfm-api-server-side`. Each code PR after it gets a fresh branch off `main`. |
-| Q11 | **No `localStorage` migration.** The old version was never used, so the cache format and storage keys are free to change. |
-| Q12 | **Wording-only UI changes** where text mentions keys. No layout or style changes. |
+| #   | Decision                                                                                                                                                                      |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | **Open API route.** Any username can be used. The setup screen keeps a username field.                                                                                        |
+| Q2  | **`index.html` is deleted** in the React UI PR. It survives in git history.                                                                                                   |
+| Q3  | **One PR at a time.** Each PR targets `main`, and the next one opens after the previous one merges.                                                                           |
+| Q4  | **ESLint + Prettier.** Prettier defaults plus `eslint-config-prettier`.                                                                                                       |
+| Q5  | **GitHub Actions CI** runs lint, type check and tests on every PR.                                                                                                            |
+| Q6  | **The race animation keeps working directly on the page.** A `requestAnimationFrame` hook updates the bars through refs, and the frame calculation is a tested pure function. |
+| Q7  | **Node 24 LTS**, pinned in `.nvmrc`, `package.json` `engines` and `netlify.toml`.                                                                                             |
+| Q8  | **CDN cache headers on the route.** Finished periods are cached for a year, everything else for 5 minutes.                                                                    |
+| Q9  | **No rate limiting in V1.** The risk is noted in the README, and rate limiting is the first follow-up if Last.fm throttles the key.                                           |
+| Q10 | **PR 0 is this spec plus `tasks/`**, on branch `store-lastfm-api-server-side`. Each code PR after it gets a fresh branch off `main`.                                          |
+| Q11 | **No `localStorage` migration.** The old version was never used, so the cache format and storage keys are free to change.                                                     |
+| Q12 | **Wording-only UI changes** where text mentions keys. No layout or style changes.                                                                                             |
 
 ## Tech Stack
 
@@ -100,7 +100,11 @@ export interface Frame {
   entries: { name: string; value: number }[];
 }
 
-export function buildFrames(buckets: Bucket[], counts: Map<string, number>[], mode: Mode): Frame[] {
+export function buildFrames(
+  buckets: Bucket[],
+  counts: Map<string, number>[],
+  mode: Mode,
+): Frame[] {
   // ...
 }
 ```
@@ -114,14 +118,14 @@ export function buildFrames(buckets: Bucket[], counts: Map<string, number>[], mo
 
 `GET /api/lastfm?method=<m>&user=<u>[&from=<unix>&to=<unix>]`
 
-| Input | Rule |
-|---|---|
-| `method` | Must be `user.getinfo` or `user.getweeklyartistchart`, otherwise **400** |
-| `user` | Required. Must match `^[A-Za-z][A-Za-z0-9_-]{1,14}$`, otherwise **400** |
-| `from`, `to` | Required for the weekly chart. Must be non-negative integers with `from < to`, otherwise **400**. Not allowed for `user.getinfo`. |
-| Key missing on the server | **500** `{ error: "Server is not configured" }` (the server log names the missing env var) |
-| Last.fm returns `{error, message}` | **502** `{ error: "Last.fm: <message> (code N)" }` |
-| Network failure reaching Last.fm | **502** `{ error: "Couldn't reach Last.fm" }` |
+| Input                              | Rule                                                                                                                              |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `method`                           | Must be `user.getinfo` or `user.getweeklyartistchart`, otherwise **400**                                                          |
+| `user`                             | Required. Must match `^[A-Za-z][A-Za-z0-9_-]{1,14}$`, otherwise **400**                                                           |
+| `from`, `to`                       | Required for the weekly chart. Must be non-negative integers with `from < to`, otherwise **400**. Not allowed for `user.getinfo`. |
+| Key missing on the server          | **500** `{ error: "Server is not configured" }` (the server log names the missing env var)                                        |
+| Last.fm returns `{error, message}` | **502** `{ error: "Last.fm: <message> (code N)" }`                                                                                |
+| Network failure reaching Last.fm   | **502** `{ error: "Couldn't reach Last.fm" }`                                                                                     |
 
 - On success, the response is the Last.fm JSON body, unchanged.
 - `api_key` **never appears** in any response body, header, error message or client bundle.

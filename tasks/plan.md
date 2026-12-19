@@ -25,16 +25,16 @@ PR 3 and PR 4 don't depend on each other. Because PRs go one at a time they will
 
 ## Phases
 
-| PR | Branch | What | Est. size (excl. moved CSS and lockfile) |
-|---|---|---|---|
-| 0 | `store-lastfm-api-server-side` | `SPEC.md`, `tasks/plan.md`, `tasks/todo.md` | docs only |
-| 1 | `nextjs-scaffold` | Next 16 + TS strict, ESLint + Prettier, Node 24 pins, `netlify.toml`, legacy page moved to `public/legacy/`, root redirects to it | ~150 |
-| 2 | `jest-and-ci` | Jest via `next/jest`, jsdom env, coverage config, first real test (`speed.ts`), GitHub Actions CI | ~150 |
-| 3 | `race-logic` | `lib/race/{constants,periods,frames,interpolate,color}.ts` + tests | ~400 |
-| 4 | `lastfm-api-route` | `lib/lastfm/{types,validate}.ts`, `app/api/lastfm/route.ts`, cache headers + tests, `.env.example` | ~300 |
-| 5 | `lastfm-client-and-cache` | `lib/lastfm/client.ts` (retries, concurrency, normalisation), `lib/cache.ts` + tests | ~300 |
-| 6 | `react-ui` | `app/` and `components/`, CSS into `globals.css`, `next/font`, wording updates (Q12), legacy page and redirect deleted | ~450 |
-| 7 | `docs-and-cleanup` | README (setup, env var, Netlify deploy, open-route risk from Q9), mark spec implemented | ~80 |
+| PR  | Branch                         | What                                                                                                                              | Est. size (excl. moved CSS and lockfile) |
+| --- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 0   | `store-lastfm-api-server-side` | `SPEC.md`, `tasks/plan.md`, `tasks/todo.md`                                                                                       | docs only                                |
+| 1   | `nextjs-scaffold`              | Next 16 + TS strict, ESLint + Prettier, Node 24 pins, `netlify.toml`, legacy page moved to `public/legacy/`, root redirects to it | ~150                                     |
+| 2   | `jest-and-ci`                  | Jest via `next/jest`, jsdom env, coverage config, first real test (`speed.ts`), GitHub Actions CI                                 | ~150                                     |
+| 3   | `race-logic`                   | `lib/race/{constants,periods,frames,interpolate,color}.ts` + tests                                                                | ~400                                     |
+| 4   | `lastfm-api-route`             | `lib/lastfm/{types,validate}.ts`, `app/api/lastfm/route.ts`, cache headers + tests, `.env.example`                                | ~300                                     |
+| 5   | `lastfm-client-and-cache`      | `lib/lastfm/client.ts` (retries, concurrency, normalisation), `lib/cache.ts` + tests                                              | ~300                                     |
+| 6   | `react-ui`                     | `app/` and `components/`, CSS into `globals.css`, `next/font`, wording updates (Q12), legacy page and redirect deleted            | ~450                                     |
+| 7   | `docs-and-cleanup`             | README (setup, env var, Netlify deploy, open-route risk from Q9), mark spec implemented                                           | ~80                                      |
 
 PR 6 is the largest. If it goes over ~450 lines, split it into **6a** (static stages: setup, loading, error and empty, wired to the client) and **6b** (`RaceView` and `useRaceAnimation`).
 
@@ -46,11 +46,11 @@ PR 6 is the largest. If it goes over ~450 lines, split it into **6a** (static st
 
 ## Risks and mitigations
 
-| Risk | Mitigation |
-|---|---|
-| TypeScript 7 (the new native compiler) may not support everything Next 16's TS integration expects | Try TS 7 in PR 1. If `next build` or the type check misbehaves, pin the latest 6.x and note why in the PR. |
-| Behaviour drift in `buildFrames` or interpolation during the port | Tests are written from the legacy code's rules (rolling window of 48 periods, top 40 per frame, top 16 candidates and top 10 shown, opacity 1 / 0.35 / 0). Side-by-side manual check in PR 6. |
-| `next/font` changes how fonts render compared with the Google Fonts `<link>` | Same families and weights. Visually compared in PR 6. Falling back to the `<link>` is a one-line change. |
-| The route is open, so anyone can use your key (Q9) | Input validation, the method allow-list and long CDN caching for finished periods. README notes the risk. Rate limiting is deferred. |
-| Netlify's runtime doesn't recognise Next 16 straight away | The adapter is detected automatically; checked on PR 1's deploy preview. |
-| The CDN caches an error response | Errors send `no-store`, and route tests check it. |
+| Risk                                                                                               | Mitigation                                                                                                                                                                                    |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript 7 (the new native compiler) may not support everything Next 16's TS integration expects | Try TS 7 in PR 1. If `next build` or the type check misbehaves, pin the latest 6.x and note why in the PR.                                                                                    |
+| Behaviour drift in `buildFrames` or interpolation during the port                                  | Tests are written from the legacy code's rules (rolling window of 48 periods, top 40 per frame, top 16 candidates and top 10 shown, opacity 1 / 0.35 / 0). Side-by-side manual check in PR 6. |
+| `next/font` changes how fonts render compared with the Google Fonts `<link>`                       | Same families and weights. Visually compared in PR 6. Falling back to the `<link>` is a one-line change.                                                                                      |
+| The route is open, so anyone can use your key (Q9)                                                 | Input validation, the method allow-list and long CDN caching for finished periods. README notes the risk. Rate limiting is deferred.                                                          |
+| Netlify's runtime doesn't recognise Next 16 straight away                                          | The adapter is detected automatically; checked on PR 1's deploy preview.                                                                                                                      |
+| The CDN caches an error response                                                                   | Errors send `no-store`, and route tests check it.                                                                                                                                             |

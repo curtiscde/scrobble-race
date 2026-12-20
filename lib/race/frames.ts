@@ -1,7 +1,7 @@
-import { FRAME_ENTRIES, WINDOW } from "./constants";
-import type { Bucket } from "./periods";
+import { FRAME_ENTRIES, WINDOW } from './constants';
+import type { Bucket } from './periods';
 
-export type Mode = "rolling12" | "cumulative" | "period";
+export type Mode = 'rolling12' | 'cumulative' | 'period';
 
 export interface Entry {
   name: string;
@@ -35,16 +35,16 @@ export function buildFrames(
   const D = counts.slice(first);
 
   switch (mode) {
-    case "period":
+    case 'period':
       return B.map((b, i) => snapshot(b, D[i]!));
-    case "cumulative": {
+    case 'cumulative': {
       const totals: Counts = new Map();
       return B.map((b, i) => {
         addInto(totals, D[i]!);
         return snapshot(b, totals);
       });
     }
-    case "rolling12":
+    case 'rolling12':
       return B.map((b, i) => {
         const win: Counts = new Map();
         for (let j = Math.max(0, i - WINDOW + 1); j <= i; j++)

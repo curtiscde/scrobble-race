@@ -91,7 +91,7 @@ netlify.toml                 → build command, NODE_VERSION
 Pure, typed functions in `lib/` with no DOM access:
 
 ```ts
-export type Mode = "rolling12" | "cumulative" | "period";
+export type Mode = 'rolling12' | 'cumulative' | 'period';
 
 export interface Frame {
   y: number;

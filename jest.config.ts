@@ -1,14 +1,14 @@
-import type { Config } from "jest";
-import nextJest from "next/jest.js";
+import type { Config } from 'jest';
+import nextJest from 'next/jest.js';
 
-const createJestConfig = nextJest({ dir: "./" });
+const createJestConfig = nextJest({ dir: './' });
 
 const config: Config = {
-  testEnvironment: "node",
+  testEnvironment: 'node',
   collectCoverageFrom: [
-    "lib/**/*.{ts,tsx}",
-    "app/api/**/*.{ts,tsx}",
-    "!**/*.test.{ts,tsx}",
+    'lib/**/*.{ts,tsx}',
+    'app/api/**/*.{ts,tsx}',
+    '!**/*.test.{ts,tsx}',
   ],
   coverageThreshold: {
     global: { lines: 90 },

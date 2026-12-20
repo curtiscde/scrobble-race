@@ -1,4 +1,4 @@
-import type { Frame } from "./frames";
+import type { Frame } from './frames';
 
 /** Artists considered from each neighbouring frame before blending. */
 const CANDIDATES = 16;
@@ -55,7 +55,7 @@ export function computeRows(frames: Frame[], frameIdx: number): View | null {
     name,
     value,
     rank,
-    label: rank < LABELLED ? String(rank + 1) : "",
+    label: rank < LABELLED ? String(rank + 1) : '',
     opacity: rank < LABELLED ? 1 : rank === LABELLED ? 0.35 : 0,
     widthPct: Math.max(MIN_WIDTH_PCT, (value / maxV) * 100),
   }));

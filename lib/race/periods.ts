@@ -1,4 +1,4 @@
-import { START_YEAR, STEP } from "./constants";
+import { START_YEAR, STEP } from './constants';
 
 /** One sampling period, labelled by the UTC month/year of its midpoint. */
 export interface Bucket {

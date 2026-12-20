@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-  title: "Scrobble Race",
-  description: "An animated bar-chart race of your Last.fm listening history.",
+  title: 'Scrobble Race',
+  description: 'An animated bar-chart race of your Last.fm listening history.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

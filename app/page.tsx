@@ -6,13 +6,10 @@ const done = [
   'Jest and CI',
   'Race logic in TypeScript: periods, frames, interpolation, colours',
   'Server-side Last.fm API route: the key never reaches the browser',
+  'Browser client (retries, 5 requests at a time) and local cache',
 ];
 
-const next = [
-  'Browser client and local cache',
-  'The bar-chart race UI',
-  'Docs and cleanup',
-];
+const next = ['The bar-chart race UI', 'Docs and cleanup'];
 
 const styles = {
   main: {

@@ -39,6 +39,7 @@ One task = one PR against `main`. Open the next one only after the previous one 
     - The route meets the spec's API Route Contract: allow-listed methods, username and `from`/`to` validation, missing key gives 500, Last.fm errors give 502, `Cache-Control` rules as specified, errors are `no-store`.
     - `api_key` never appears in any response.
     - `.env.example` is added.
+    - The legacy page is deleted, and `/` shows a temporary progress page with a form that calls `/api/lastfm`.
   - Verify: `npm test`, then locally `curl "localhost:3000/api/lastfm?method=user.getinfo&user=<you>"` with `.env.local` set. **Manual step for you:** set `LASTFM_API_KEY` in Netlify and check the preview with `curl`.
   - Files: `lib/lastfm/types.ts`, `lib/lastfm/validate.ts`, `lib/lastfm/validate.test.ts`, `app/api/lastfm/route.ts`, `app/api/lastfm/route.test.ts`, `.env.example`
 
@@ -57,13 +58,13 @@ One task = one PR against `main`. Open the next one only after the previous one 
     - All controls work: play/pause, scrub, mode, speed, refresh, clear cache, change username.
     - The animation runs through `useRaceAnimation` using refs and `computeRows`, and respects reduced motion as the CSS does.
     - Wording is updated per Q12.
-    - `public/legacy/` and the redirect are deleted.
+    - The temporary progress page is replaced.
     - Light component tests cover setup validation and switching between states.
   - Verify:
-    - Side-by-side with `/legacy/` on a real username before deleting it.
+    - Manual check on a real username against the legacy code in git history.
     - DevTools network requests contain no `api_key`, and `grep -r api_key .next/static` finds nothing.
     - Netlify deploy preview.
-  - Files: `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `components/ScrobbleRace.tsx`, `Setup.tsx`, `Loading.tsx`, `ErrorPanel.tsx`, `RaceView.tsx`, `useRaceAnimation.ts`, `components/*.test.tsx`, `public/legacy/index.html` (deleted)
+  - Files: `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `components/ScrobbleRace.tsx`, `Setup.tsx`, `Loading.tsx`, `ErrorPanel.tsx`, `RaceView.tsx`, `useRaceAnimation.ts`, `components/*.test.tsx`
 
 - [ ] **PR 7: Docs and cleanup**
   - Acceptance:

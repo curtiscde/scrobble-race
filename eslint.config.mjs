@@ -7,11 +7,5 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   prettier,
-  globalIgnores([
-    '.next/**',
-    'out/**',
-    'coverage/**',
-    'next-env.d.ts',
-    'public/legacy/**',
-  ]),
+  globalIgnores(['.next/**', 'out/**', 'coverage/**', 'next-env.d.ts']),
 ]);

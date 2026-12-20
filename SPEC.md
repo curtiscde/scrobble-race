@@ -18,20 +18,20 @@ V1 moves the Last.fm API key **server-side**, so visitors never see, enter or st
 
 ## Decisions
 
-| #   | Decision                                                                                                                                                                      |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | **Open API route.** Any username can be used. The setup screen keeps a username field.                                                                                        |
-| Q2  | **`index.html` is deleted** in the React UI PR. It survives in git history.                                                                                                   |
-| Q3  | **One PR at a time.** Each PR targets `main`, and the next one opens after the previous one merges.                                                                           |
-| Q4  | **ESLint + Prettier.** Prettier defaults plus `eslint-config-prettier`.                                                                                                       |
-| Q5  | **GitHub Actions CI** runs lint, type check and tests on every PR.                                                                                                            |
-| Q6  | **The race animation keeps working directly on the page.** A `requestAnimationFrame` hook updates the bars through refs, and the frame calculation is a tested pure function. |
-| Q7  | **Node 24 LTS**, pinned in `.nvmrc`, `package.json` `engines` and `netlify.toml`.                                                                                             |
-| Q8  | **CDN cache headers on the route.** Finished periods are cached for a year, everything else for 5 minutes.                                                                    |
-| Q9  | **No rate limiting in V1.** The risk is noted in the README, and rate limiting is the first follow-up if Last.fm throttles the key.                                           |
-| Q10 | **PR 0 is this spec plus `tasks/`**, on branch `store-lastfm-api-server-side`. Each code PR after it gets a fresh branch off `main`.                                          |
-| Q11 | **No `localStorage` migration.** The old version was never used, so the cache format and storage keys are free to change.                                                     |
-| Q12 | **Wording-only UI changes** where text mentions keys. No layout or style changes.                                                                                             |
+| #   | Decision                                                                                                                                                                                            |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | **Open API route.** Any username can be used. The setup screen keeps a username field.                                                                                                              |
+| Q2  | **The legacy page is deleted** in PR 4 (nobody uses it), and a temporary progress page takes over `/` until the React UI arrives. The legacy code survives in git history as the porting reference. |
+| Q3  | **One PR at a time.** Each PR targets `main`, and the next one opens after the previous one merges.                                                                                                 |
+| Q4  | **ESLint + Prettier.** Prettier defaults plus `eslint-config-prettier`.                                                                                                                             |
+| Q5  | **GitHub Actions CI** runs lint, type check and tests on every PR.                                                                                                                                  |
+| Q6  | **The race animation keeps working directly on the page.** A `requestAnimationFrame` hook updates the bars through refs, and the frame calculation is a tested pure function.                       |
+| Q7  | **Node 24 LTS**, pinned in `.nvmrc`, `package.json` `engines` and `netlify.toml`.                                                                                                                   |
+| Q8  | **CDN cache headers on the route.** Finished periods are cached for a year, everything else for 5 minutes.                                                                                          |
+| Q9  | **No rate limiting in V1.** The risk is noted in the README, and rate limiting is the first follow-up if Last.fm throttles the key.                                                                 |
+| Q10 | **PR 0 is this spec plus `tasks/`**, on branch `store-lastfm-api-server-side`. Each code PR after it gets a fresh branch off `main`.                                                                |
+| Q11 | **No `localStorage` migration.** The old version was never used, so the cache format and storage keys are free to change.                                                                           |
+| Q12 | **Wording-only UI changes** where text mentions keys. No layout or style changes.                                                                                                                   |
 
 ## Tech Stack
 
@@ -155,7 +155,7 @@ export function buildFrames(
   - an assertion that `api_key` never appears in the output
 - **Component tests (light):** setup form validation and switching between states. The code that animates the bars is not tested in jsdom.
 - **Coverage:** at least 90% of lines across `lib/` and `app/api/`. No threshold on components.
-- **Manual check:** in the React UI PR, play a real username side by side with `/legacy/` before deleting it.
+- **Manual check:** in the React UI PR, play a real username and compare against the legacy code (in git history) for the same user.
 
 ## Boundaries
 
@@ -177,7 +177,7 @@ export function buildFrames(
 
 - [ ] No Last.fm API key appears in the browser: not in network requests, the JS bundle, `localStorage` or the UI. To check: in DevTools, filter network requests for `api_key`, and run `grep -r api_key .next/static`. Both should find nothing.
 - [ ] The setup screen asks only for a username.
-- [ ] The ported `buildFrames` and `computeRows` match the legacy behaviour. Unit tests encode the legacy rules, and a manual side-by-side check on a real username confirms it.
+- [ ] The ported `buildFrames` and `computeRows` match the legacy behaviour. Unit tests encode the legacy rules, and a manual check on a real username confirms it.
 - [ ] All existing controls work: play/pause, scrub, the three modes, speed, refresh, clear cache, change username.
 - [ ] `npm run build`, `lint`, `typecheck` and `test` all pass locally and in CI. Coverage in `lib/` and `app/api/` is at least 90%.
 - [ ] The Netlify deploy preview works with `LASTFM_API_KEY` set.

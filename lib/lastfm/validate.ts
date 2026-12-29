@@ -7,6 +7,8 @@ export type ParseResult =
 const USERNAME = /^[A-Za-z][A-Za-z0-9_-]{1,14}$/;
 const WHOLE_NUMBER = /^\d+$/;
 
+export const isValidUsername = (user: string): boolean => USERNAME.test(user);
+
 const fail = (error: string): ParseResult => ({ ok: false, error });
 
 /** Validates /api/lastfm query parameters. Nothing invalid is ever forwarded. */

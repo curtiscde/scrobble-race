@@ -1,4 +1,4 @@
-import { parseQuery } from './validate';
+import { isValidUsername, parseQuery } from './validate';
 
 const parse = (qs: string) => parseQuery(new URLSearchParams(qs));
 
@@ -93,5 +93,14 @@ describe('parseQuery', () => {
         error: 'user must be a valid Last.fm username',
       });
     });
+  });
+});
+
+describe('isValidUsername', () => {
+  it.each(['rj', 'bob_1', 'A-b'])('accepts %s', (u) => {
+    expect(isValidUsername(u)).toBe(true);
+  });
+  it.each(['', 'b', '1bob', 'bob smith', 'a'.repeat(16)])('rejects %p', (u) => {
+    expect(isValidUsername(u)).toBe(false);
   });
 });

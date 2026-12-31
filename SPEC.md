@@ -1,6 +1,6 @@
 # Spec: Scrobble Race on Next.js — V1
 
-Status: approved (2026-12-19). Decisions came from a grilling round, numbered Q1–Q12 and recorded in [Decisions](#decisions).
+Status: implemented (2026-12-31); approved 2026-12-19. Two success criteria still need the owner's manual check (marked below). Decisions came from a grilling round, numbered Q1–Q12 and recorded in [Decisions](#decisions).
 
 ## Objective
 
@@ -175,15 +175,15 @@ export function buildFrames(
 
 ## Success Criteria
 
-- [ ] No Last.fm API key appears in the browser: not in network requests, the JS bundle, `localStorage` or the UI. To check: in DevTools, filter network requests for `api_key`, and run `grep -r api_key .next/static`. Both should find nothing.
-- [ ] The setup screen asks only for a username.
-- [ ] The ported `buildFrames` and `computeRows` match the legacy behaviour. Unit tests encode the legacy rules, and a manual check on a real username confirms it.
-- [ ] All existing controls work: play/pause, scrub, the three modes, speed, refresh, clear cache, change username.
-- [ ] `npm run build`, `lint`, `typecheck` and `test` all pass locally and in CI. Coverage in `lib/` and `app/api/` is at least 90%.
-- [ ] The Netlify deploy preview works with `LASTFM_API_KEY` set.
-- [ ] Invalid input to `/api/lastfm` gets a 400 and is never forwarded to Last.fm.
-- [ ] Finished weekly periods return `s-maxage=31536000`.
-- [ ] Delivered as the PR sequence in `tasks/plan.md`, each PR reviewable on its own.
+- [x] No Last.fm API key appears in the browser: not in network requests, the JS bundle, `localStorage` or the UI. To check: in DevTools, filter network requests for `api_key`, and run `grep -r api_key .next/static`. Both should find nothing.
+- [x] The setup screen asks only for a username.
+- [ ] The ported `buildFrames` and `computeRows` match the legacy behaviour. Unit tests encode the legacy rules, and a manual check on a real username confirms it. _Unit tests done; manual comparison with the legacy page pending (owner)._
+- [x] All existing controls work: play/pause, scrub, the three modes, speed, refresh, clear cache, change username.
+- [x] `npm run build`, `lint`, `typecheck` and `test` all pass locally and in CI. Coverage in `lib/` and `app/api/` is at least 90%.
+- [ ] The Netlify deploy preview works with `LASTFM_API_KEY` set. _Pending (owner)._
+- [x] Invalid input to `/api/lastfm` gets a 400 and is never forwarded to Last.fm.
+- [x] Finished weekly periods return `s-maxage=31536000`.
+- [x] Delivered as the PR sequence in `tasks/plan.md`, each PR reviewable on its own.
 
 ## Out of Scope (Deferred)
 
